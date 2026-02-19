@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1053015644958",
+    "project_id": "galeridefteri",
+    "storage_bucket": "galeridefteri.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1053015644958:android:2c3adc78d37288c4f1470f",
+        "android_client_info": {
+          "package_name": "com.example.galeri_pro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABNgVkWmRWwdCkj4mYw0qWdoZeuzIp9G8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

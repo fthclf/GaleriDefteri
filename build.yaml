@@ -1,0 +1,13 @@
+targets:
+  $default:
+    builders:
+      riverpod_generator:
+        options:
+          # The name of the function to use to read providers.
+          provider_name: ref
+          # The name of the function to use to watch providers.
+          provider_watch_name: watch
+      hive_generator:
+        options:
+          # Generate adapters for Hive
+          generate_adapters: true

@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserPhoneNumber() {
+      return request.auth.token.phone_number;
+    }
+    
+    function isAuthorizedForGallery(galleryId) {
+      return isAuthenticated() && 
+             getUserPhoneNumber() in get(/databases/$(database)/documents/galleries/$(galleryId)).data.authorizedUsers;
+    }
+    
+    function isGalleryOwner(galleryId) {
+      return isAuthenticated() && 
+             request.auth.uid == get(/databases/$(database)/documents/galleries/$(galleryId)).data.ownerId;
+    }
+    
+    function belongsToUserGallery(galleryId) {
+      return isAuthenticated() && 
+             galleryId == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.galleryId;
+    }
+
+    // Users collection - users can only access their own document
+    match /users/{userId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Galleries collection - gallery-level access control
+    match /galleries/{galleryId} {
+      // Gallery owners and authorized users can read gallery info
+      allow read: if isAuthorizedForGallery(galleryId);
+      
+      // Only gallery owners can update gallery settings
+      allow write: if isGalleryOwner(galleryId);
+      
+      // Gallery subcollections - vehicles, customers, meetings, expenses
+      match /vehicles/{vehicleId} {
+        allow read, write: if isAuthorizedForGallery(galleryId) && 
+                             belongsToUserGallery(galleryId);
+        
+        // Ensure galleryId matches in document data
+        allow create: if isAuthorizedForGallery(galleryId) && 
+                        belongsToUserGallery(galleryId) &&
+                        request.resource.data.galleryId == galleryId;
+        
+        allow update: if isAuthorizedForGallery(galleryId) && 
+                        belongsToUserGallery(galleryId) &&
+                        resource.data.galleryId == galleryId &&
+                        request.resource.data.galleryId == galleryId;
+      }
+      
+      match /customers/{customerId} {
+        allow read, write: if isAuthorizedForGallery(galleryId) && 
+                             belongsToUserGallery(galleryId);
+        
+        // Ensure galleryId matches in document data
+        allow create: if isAuthorizedForGallery(galleryId) && 
+                        belongsToUserGallery(galleryId) &&
+                        request.resource.data.galleryId == galleryId;
+        
+        allow update: if isAuthorizedForGallery(galleryId) && 
+                        belongsToUserGallery(galleryId) &&
+                        resource.data.galleryId == galleryId &&
+                        request.resource.data.galleryId == galleryId;
+      }
+      
+      match /meetings/{meetingId} {
+        allow read, write: if isAuthorizedForGallery(galleryId) && 
+                             belongsToUserGallery(galleryId);
+        
+        // Ensure galleryId matches in document data
+        allow create: if isAuthorizedForGallery(galleryId) && 
+                        belongsToUserGallery(galleryId) &&
+                        request.resource.data.galleryId == galleryId;
+        
+        allow update: if isAuthorizedForGallery(galleryId) && 
+                        belongsToUserGallery(galleryId) &&
+                        resource.data.galleryId == galleryId &&
+                        request.resource.data.galleryId == galleryId;
+      }
+      
+      match /expenses/{expenseId} {
+        allow read, write: if isAuthorizedForGallery(galleryId) && 
+                             belongsToUserGallery(galleryId);
+        
+        // Ensure galleryId matches in document data
+        allow create: if isAuthorizedForGallery(galleryId) && 
+                        belongsToUserGallery(galleryId) &&
+                        request.resource.data.galleryId == galleryId;
+        
+        allow update: if isAuthorizedForGallery(galleryId) && 
+                        belongsToUserGallery(galleryId) &&
+                        resource.data.galleryId == galleryId &&
+                        request.resource.data.galleryId == galleryId;
+      }
+    }
+
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
